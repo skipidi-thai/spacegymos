@@ -1,0 +1,65 @@
+======================================================================
+คู่มือการย้ายข้อมูล (Migration Guide) เพื่อตั้งต้น Workspace ใหม่ 
+สำหรับโปรเจกต์ SpaceGym OS
+======================================================================
+
+เมื่อต้องการสร้าง Workspace หรือ Project ใหม่สำหรับ SpaceGym OS คุณจำเป็นต้องสำรอง (Backup) และย้ายข้อมูล (Migrate) ไฟล์รวมถึงการตั้งค่าต่างๆ ที่สำคัญ เพื่อให้ระบบสามารถกลับมาทำงานได้อย่างสมบูรณ์
+
+กรุณาทำตามขั้นตอนต่อไปนี้:
+
+--------------------------------------------------
+1. ไฟล์ระบบและการตั้งค่า (Configuration & Env Files)
+--------------------------------------------------
+สิ่งแรกที่ต้องเตรียมคือไฟล์ที่เป็นหัวใจหลักในการตั้งค่าระบบ:
+- `firebase.json` และ `firestore.rules`: กฎเกณฑ์และความปลอดภัยของฐานข้อมูล
+- `.env` หรือ `.env.local`: เก็บ API Keys และ Token สำคัญต่างๆ (เช่น GHL API Key, LINE Channel Access Token, OpenAI Key)
+- `next.config.ts`, `tailwind.config.ts`, `components.json`: การตั้งค่า Framework และ UI
+- โฟลเดอร์ `.idx/` (ถ้ามี): สำหรับการตั้งค่า Environment บน Google IDX (dev.nix, integrations.json)
+
+--------------------------------------------------
+2. ไฟล์เอกสาร (Documentation Files)
+--------------------------------------------------
+เพื่อรักษาองค์ความรู้ของระบบ (System Knowledge) ไว้ให้ AI หรือนักพัฒนาคนอื่นอ่าน ต้องย้ายโฟลเดอร์ `docs/` ไปทั้งหมด โดยเฉพาะไฟล์:
+- `docs/spacegym-os-system-summary.txt` (สรุปภาพรวม)
+- `docs/system-logic.txt` หรือ `system-operation-logic.txt` (ตรรกะการทำงาน)
+- `docs/firestore-indexes.txt` (สำหรับสร้าง Index ฐานข้อมูลใหม่)
+- `system-summary-th.txt`
+
+--------------------------------------------------
+3. ซอร์สโค้ดหลัก (Source Code - src/ folder)
+--------------------------------------------------
+โฟลเดอร์ `src/` คือหัวใจของระบบ ต้องย้ายไปทั้งหมด โดยเฉพาะ:
+- `src/app/`: หน้าจอ (Pages) และ API Routes (Webhooks) ทั้งหมด
+- `src/components/`: UI Components และ Widget ต่างๆ (เช่น `member-chatbot-widget.tsx`)
+- `src/actions/`: Server Actions สำหรับเชื่อมต่อฐานข้อมูล
+- `src/ai/flows/`: ชุดคำสั่งและ Flow ของ Genkit AI (เช่น `social-chatbot-flow.ts`, `member-progress-chatbot.ts`)
+- `src/lib/`: โค้ดเชื่อมต่อระบบ (เช่น `firebase-admin.ts`, `line-utils.ts`) และ Types (`types.ts`)
+
+--------------------------------------------------
+4. ข้อมูลบนฐานข้อมูล (Firestore & Storage)
+--------------------------------------------------
+หากเป็นการย้ายไปโปรเจกต์ Firebase ใหม่ทั้งหมด คุณจำเป็นต้อง Export/Import ข้อมูลด้วย:
+- แนะนำให้ใช้คำสั่ง `gcloud firestore export` และ `gcloud firestore import`
+- Collection ที่ต้องย้าย (สำคัญมาก):
+  * `branches`: ข้อมูลสาขาและการตั้งค่า API Key
+  * `settings`: การตั้งค่า Global (เช่น `social_chatbot_config`)
+  * `users` และ `customer_progress`: ข้อมูลสมาชิกและประวัติการเชื่อมต่อต่างๆ
+  * `roles` และ `roles_permissions`: สิทธิ์การเข้าถึงของแอดมิน
+- โฟลเดอร์บน Cloud Storage: ย้ายรูปภาพ Upload, ไฟล์สัญญา, และ Inbody รูปภาพต่างๆ
+
+--------------------------------------------------
+5. การตั้งค่าระบบเชื่อมต่อภายนอก (3rd Party Integrations)
+--------------------------------------------------
+เมื่อขึ้น Workspace/Server ใหม่ URL ของระบบจะเปลี่ยนไป ต้องตั้งค่า Webhook ใหม่ด้วย:
+- **GoHighLevel (GHL):** เปลี่ยน URL ใน Workflow ที่ส่งมายัง `/api/ghl/contacts-v2-webhook/[branchId]`
+- **LINE Official Account:** เข้าไปที่ LINE Developers Console แล้วเปลี่ยน Webhook URL ให้ชี้มาที่ `/api/line/webhook`
+- **Facebook App:** เปลี่ยน Webhook URL ในส่วนของ Messenger
+
+--------------------------------------------------
+6. ขั้นตอนการตั้งค่าโปรเจกต์ใหม่ (Setup Steps)
+--------------------------------------------------
+1. สร้าง Directory ใหม่และคัดลอกไฟล์ทั้งหมด (ข้อ 1-3) มาใส่
+2. รันคำสั่ง `npm install` เพื่อลง Dependencies
+3. ตั้งค่า Firebase ใหม่ด้วย `firebase login` และ `firebase use <NEW_PROJECT_ID>`
+4. Deploy Firestore Rules และ Indexes: `firebase deploy --only firestore`
+5. รันเซิร์ฟเวอร์เพื่อทดสอบ: `npm run dev`

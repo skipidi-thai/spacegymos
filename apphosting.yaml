@@ -1,0 +1,69 @@
+# Settings to manage and configure a Firebase App Hosting backend.
+# https://firebase.google.com/docs/app-hosting/configure
+
+runConfig:
+  # Increase this value if you'd like to automatically spin up
+  # more instances in response to increased traffic.
+  maxInstances: 1
+  # Memory & CPU for Next.js SSR + Genkit AI flows.
+  memoryMiB: 1024
+  cpu: 1
+  # Genkit + Gemini calls can take a few seconds — give them headroom.
+  timeoutSeconds: 60
+  concurrency: 80
+
+# Public env vars (NEXT_PUBLIC_*) are bundled into the client and are
+# safe to commit. Server-side secrets live in Cloud Secret Manager and
+# are referenced via `secret:` below.
+env:
+  # ---- Public Firebase config (safe to expose to browser) ----
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: AIzaSyCtImL7MLdLVcJQgyFz_dClCPH3exkkV0Y
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: studio-2641363005-7c210.firebaseapp.com
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: studio-2641363005-7c210
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: gs://studio-2641363005-7c210.firebasestorage.app
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "1090324060812"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: "1:1090324060812:web:0f130965a392756cbbb9a9"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_META_PAGE_ID
+    value: "1101481326371434"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # ---- Server-side secrets (resolved at runtime from Secret Manager) ----
+  # Create these once with:
+  #   firebase apphosting:secrets:set GEMINI_API_KEY
+  #   firebase apphosting:secrets:set META_ACCESS_TOKEN
+  - variable: GEMINI_API_KEY
+    secret: GEMINI_API_KEY
+    availability:
+      - RUNTIME
+  - variable: NEXT_PUBLIC_META_ACCESS_TOKEN
+    secret: META_ACCESS_TOKEN
+    availability:
+      - BUILD
+      - RUNTIME
+# Trigger deployment

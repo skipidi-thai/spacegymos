@@ -1,0 +1,346 @@
+
+{
+  "entities": {
+    "GhlSettings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GhlSettings",
+      "type": "object",
+      "description": "Stores GoHighLevel and Inbody settings for a user.",
+      "properties": {
+        "contactsApiKey": { "type": "string" },
+        "contactsV2ApiKey": { "type": "string" },
+        "contactsLocationId": { "type": "string" },
+        "opportunitiesApiKey": { "type": "string" },
+        "opportunitiesV2ApiKey": { "type": "string" },
+        "tasksApiKey": { "type": "string" },
+        "notesApiKey": { "type": "string" },
+        "invoicesApiKey": { "type": "string" },
+        "invoicesLocationId": { "type": "string" },
+        "calendarsApiKey": { "type": "string" },
+        "calendarsLocationId": { "type": "string" },
+        "openRouterApiKey": { "type": "string" },
+        "openRouterModel": { "type": "string" },
+        "inbody": {
+          "type": "object",
+          "properties": {
+            "apiKey": { "type": "string" },
+            "account": { "type": "string" },
+            "webhookSecret": { "type": "string" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+          }
+        },
+        "socialChatbot": {
+          "type": "object",
+          "properties": {
+            "fbPageId": { "type": "string" },
+            "fbToken": { "type": "string" },
+            "lineToken": { "type": "string" },
+            "platform": { "type": "string" }
+          }
+        }
+      }
+    },
+    "SocialChatSummary": {
+      "title": "SocialChatSummary",
+      "type": "object",
+      "description": "Represents a conversation summary for the inbox list.",
+      "properties": {
+        "adminId": { "type": "string" },
+        "platform": { "type": "string", "enum": ["line", "facebook"] },
+        "socialUserId": { "type": "string" },
+        "userName": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "lastMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "linkedContactId": { "type": "string" },
+        "linkedRelationId": { "type": "string" },
+        "linkedBranchId": { "type": "string" }
+      }
+    },
+    "HealthLog": {
+      "title": "HealthLog",
+      "type": "object",
+      "description": "AI-extracted health data from social chats.",
+      "properties": {
+        "type": { "type": "string", "enum": ["food", "inbody", "smartwatch", "other"] },
+        "data": { "type": "object" },
+        "analysis": { "type": "string" },
+        "source": { "type": "string" },
+        "platform": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "imageUrl": { "type": "string" }
+      }
+    },
+    "SocialChatHistory": {
+      "title": "SocialChatHistory",
+      "type": "object",
+      "description": "Represents a conversation summary with a social user.",
+      "properties": {
+        "id": { "type": "string" },
+        "platform": { "type": "string", "enum": ["line", "facebook"] },
+        "socialUserId": { "type": "string" },
+        "lastMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "userName": { "type": "string" },
+        "avatarUrl": { "type": "string" }
+      }
+    },
+    "SocialMessage": {
+      "title": "SocialMessage",
+      "type": "object",
+      "description": "A single message in a social chat history.",
+      "properties": {
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["text", "image"] },
+        "isManual": { "type": "boolean" }
+      }
+    },
+    "ContentItem": {
+      "title": "ContentItem",
+      "type": "object",
+      "description": "A file or folder in the content management system.",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "parentId": { "type": "string" },
+        "storagePath": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "size": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "WebhookLog": {
+      "title": "WebhookLog",
+      "type": "object",
+      "description": "Logs for incoming webhooks for debugging.",
+      "properties": {
+        "userId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "method": { "type": "string" },
+        "payload": { "type": "object" },
+        "status": { "type": "string" },
+        "error": { "type": "string" }
+      }
+    },
+    "MetaLead": {
+      "title": "MetaLead",
+      "type": "object",
+      "description": "Information collected from Meta Lead Ads.",
+      "properties": {
+        "leadId": { "type": "string" },
+        "formId": { "type": "string" },
+        "campaignName": { "type": "string" },
+        "platform": { "type": "string", "enum": ["fb", "ig"] },
+        "fullName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "processed": { "type": "boolean", "description": "Whether this lead has been synced to GHL or other systems." }
+      },
+      "required": ["leadId", "fullName", "email"]
+    },
+    "InBodyScan": {
+      "title": "InBodyScan",
+      "type": "object",
+      "description": "Measurement data from InBody devices.",
+      "properties": {
+        "mobileNumber": { "type": "string" },
+        "weight": { "type": "number" },
+        "skeletalMuscleMass": { "type": "number" },
+        "bodyFatMass": { "type": "number" },
+        "pbf": { "type": "number" },
+        "bmi": { "type": "number" },
+        "bmr": { "type": "number" },
+        "testDate": { "type": "string" },
+        "name": { "type": "string" },
+        "height": { "type": "number" },
+        "age": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "syncMethod": { "type": "string" }
+      }
+    },
+    "InBodyWebhookLog": {
+      "title": "InBodyWebhookLog",
+      "type": "object",
+      "description": "Logs for InBody cloud sync events.",
+      "properties": {
+        "UserID": { "type": "string" },
+        "receivedAt": { "type": "number" },
+        "status": { "type": "string" },
+        "syncMethod": { "type": "string" },
+        "rawData": { "type": "object" },
+        "error": { "type": "string" }
+      }
+    },
+    "MembershipAgreement": {
+      "title": "MembershipAgreement",
+      "type": "object",
+      "description": "Legal agreement for gym membership.",
+      "properties": {
+        "branchId": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "idNumber": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "program": { "type": "string" },
+        "price": { "type": "number" },
+        "startDate": { "type": "string", "format": "date" },
+        "signatureUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "MemberHealthInfo": {
+      "title": "MemberHealthInfo",
+      "type": "object",
+      "description": "Client health questionnaire and body analysis.",
+      "properties": {
+        "branchId": { "type": "string" },
+        "name": { "type": "string" },
+        "age": { "type": "number" },
+        "job": { "type": "string" },
+        "medicalConditions": { "type": "string" },
+        "focusParts": { "type": "array", "items": { "type": "string" } },
+        "goals": { "type": "string" },
+        "signatureUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["password", "anonymous"]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/social_chat_summaries/{summaryId}",
+        "definition": {
+          "entityName": "SocialChatSummary",
+          "schema": { "$ref": "#/entities/SocialChatSummary" },
+          "description": "Flat collection for fast inbox list fetching."
+        }
+      },
+      {
+        "path": "/users/{socialUserId}/chatHistories/{supplierId}",
+        "definition": {
+          "entityName": "SocialChatHistory",
+          "schema": { "$ref": "#/entities/SocialChatHistory" },
+          "description": "Conversation header between a social user and a SpaceGym owner."
+        }
+      },
+      {
+        "path": "/users/{socialUserId}/chatHistories/{supplierId}/messages/{messageId}",
+        "definition": {
+          "entityName": "SocialMessage",
+          "schema": { "$ref": "#/entities/SocialMessage" },
+          "description": "Detailed messages in a conversation."
+        }
+      },
+      {
+        "path": "/users/{socialUserId}/health_logs/{logId}",
+        "definition": {
+          "entityName": "HealthLog",
+          "schema": { "$ref": "#/entities/HealthLog" },
+          "description": "Per-user health history extracted from chat."
+        }
+      },
+      {
+        "path": "/webhook_logs/{logId}",
+        "definition": {
+          "entityName": "WebhookLog",
+          "schema": { "$ref": "#/entities/WebhookLog" },
+          "description": "Logs for incoming webhooks."
+        }
+      },
+      {
+        "path": "/contents/{contentId}",
+        "definition": {
+          "entityName": "ContentItem",
+          "schema": { "$ref": "#/entities/ContentItem" },
+          "description": "Files and folders stored in the system."
+        }
+      },
+      {
+        "path": "/meta_leads/{leadId}",
+        "definition": {
+          "entityName": "MetaLead",
+          "schema": { "$ref": "#/entities/MetaLead" },
+          "description": "Storage for leads captured from Meta Ads."
+        }
+      },
+      {
+        "path": "/employees/{employeeId}",
+        "definition": {
+          "entityName": "Employee",
+          "description": "Staff and admin profiles."
+        }
+      },
+      {
+        "path": "/branches/{branchId}",
+        "definition": {
+          "entityName": "Branch",
+          "description": "Gym branch locations and settings."
+        }
+      },
+      {
+        "path": "/branches/{branchId}/inbody_scans/{scanId}",
+        "definition": {
+          "entityName": "InBodyScan",
+          "schema": { "$ref": "#/entities/InBodyScan" },
+          "description": "Measurement data stored per branch."
+        }
+      },
+      {
+        "path": "/branches/{branchId}/inbody_logs/{logId}",
+        "definition": {
+          "entityName": "InBodyWebhookLog",
+          "schema": { "$ref": "#/entities/InBodyWebhookLog" },
+          "description": "Webhook sync logs stored per branch."
+        }
+      },
+      {
+        "path": "/roles/{roleId}",
+        "definition": {
+          "entityName": "Role",
+          "description": "RBAC role definitions."
+        }
+      },
+      {
+        "path": "/customer_progress/{contactId}",
+        "definition": {
+          "entityName": "CustomerProgress",
+          "description": "Tracking for gym member attendance and packages."
+        }
+      },
+      {
+        "path": "/customer_progress/{contactId}/health_logs/{logId}",
+        "definition": {
+          "entityName": "HealthLog",
+          "schema": { "$ref": "#/entities/HealthLog" },
+          "description": "AI-extracted health data from social chats."
+        }
+      },
+      {
+        "path": "/membership_agreements/{agreementId}",
+        "definition": {
+          "entityName": "MembershipAgreement",
+          "schema": { "$ref": "#/entities/MembershipAgreement" },
+          "description": "Storage for membership agreements."
+        }
+      },
+      {
+        "path": "/member_health_info/{infoId}",
+        "definition": {
+          "entityName": "MemberHealthInfo",
+          "schema": { "$ref": "#/entities/MemberHealthInfo" },
+          "description": "Storage for member health information."
+        }
+      }
+    ]
+  }
+}

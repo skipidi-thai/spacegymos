@@ -1,0 +1,7 @@
+{
+  "recommendations": [
+    "ms-vscode.simple-browser",
+    "auchenberg.vscode-browser-preview",
+    "ritwickdey.LiveServer"
+  ]
+}

@@ -1,0 +1,41 @@
+คู่มืออธิบายการทำงานของระบบ SpaceGym OS (System Manual)
+
+ระบบ SpaceGym OS เป็นแพลตฟอร์มบริหารจัดการยิมและวิเคราะห์สุขภาพอัจฉริยะที่บูรณาการข้อมูลจาก GoHighLevel (GHL), ระบบ InBody และเทคโนโลยี Generative AI เพื่อเพิ่มประสิทธิภาพการดำเนินงานและการดูแลลูกค้า
+
+1. แหล่งข้อมูลและการเชื่อมต่อ (Data Integration)
+   - GoHighLevel (GHL) API V2: ระบบเชื่อมต่อผ่าน Private Integration (OAuth/PIT) เพื่อดึงข้อมูลหลัก ได้แก่ รายชื่อลูกค้า (Contacts), โอกาสการขาย (Opportunities), นัดหมาย (Appointments), ใบแจ้งหนี้ (Invoices), บันทึก (Notes) และงาน (Tasks)
+   - ระบบ Sync ข้อมูล:
+     * Full Sync: ดึงข้อมูลทั้งหมดใหม่เพื่อความแม่นยำสูงสุด
+     * Update Missing: ตรวจสอบและดึงเฉพาะข้อมูลส่วนที่ขาดหายเพื่อประหยัดทรัพยากร
+     * Real-time Sync: อัปเดตข้อมูลทันทีผ่านระบบ Webhook เมื่อมีการเปลี่ยนแปลงใน GHL หรือระบบภายนอก (เช่น Meta Leads)
+
+2. การจัดการข้อมูลรายสาขา (Branch-Specific Architecture)
+   - Multi-Branch Logic: ข้อมูลสำคัญจะถูกแยกจัดเก็บตาม branch_id ในฐานข้อมูล Firestore เพื่อความเป็นส่วนตัวและความถูกต้องของสถิติ
+   - Subcollections: ข้อมูลเฉพาะทางอย่าง InBody Scans และ Logs จะถูกเก็บไว้ใน Subcollection ภายใต้แต่ละสาขา (branches/{branchId}/...) เพื่อความปลอดภัยและสิทธิ์การเข้าถึงที่ถูกต้อง
+
+3. ระบบวิเคราะห์ร่างกายและสุขภาพด้วย AI (AI Health Vision)
+   - Google Gemini 2.5 Flash: ใช้ผ่าน Genkit ในการวิเคราะห์สื่อมัลติมีเดียที่ได้รับจากโซเชียลมีเดีย
+   - การวิเคราะห์รายหมวดหมู่:
+     * Food Analysis: วิเคราะห์แคลอรี่ สารอาหารหลัก (Macros) และให้คะแนนสุขภาพจากรูปถ่ายอาหาร
+     * InBody Analysis: สกัดตัวเลขจากใบรายงานผลร่างกาย (น้ำหนัก, กล้ามเนื้อ, ไขมัน) เข้าสู่ฐานข้อมูลแบบดิจิทัล
+     * Smartwatch Analysis: อ่านค่าสุขภาพจากภาพถ่ายหน้าปัดนาฬิกา (Heart Rate, SpO2, Sleep, Steps)
+   - ระบบ Double-Parsing: AI จะวิเคราะห์ภาพและเขียนข้อความตอบกลับ จากนั้นจะสกัดตัวเลขจากข้อความตัวเองซ้ำอีกรอบ เพื่อความแม่นยำ 100% ในโครงสร้างข้อมูล
+
+4. ระบบ Social Chatbot และ Inbox รวม
+   - Multi-Platform Webhook: รองรับการรับข้อความและรูปภาพจาก LINE และ Facebook Messenger
+   - AI Response: ระบบตอบกลับอัตโนมัติด้วยภาษาที่เป็นกันเอง พร้อมสรุปบทวิเคราะห์สุขภาพให้ลูกค้าทันที
+   - Social Chat Linking: ระบบผูกรหัสโซเชียลเข้ากับ Contact ID ใน GHL เพื่อซิงค์ประวัติสุขภาพและรูปภาพเข้าสู่หน้า Member Profile โดยตรง
+   - Manual Intervention: Admin สามารถเข้าถึง "Social Inbox" เพื่อมอนิเตอร์แชทและตอบกลับลูกค้าด้วยตัวเองได้
+
+5. แดชบอร์ดวัดผลประสิทธิภาพ (Performance Dashboards)
+   - Executive Dashboard: สรุป KPI สูงสุดระดับองค์กร (Revenue, Leads, Appt, Training) เรียงตามอันดับสาขา
+   - Marketing Dashboard: วิเคราะห์ประสิทธิภาพตาม UTM Campaign, Gender และอัตราส่วน Conversion ต่างๆ
+   - Telesales Dashboard: ติดตาม Funnel การทำงานของทีมโทร (Managed Leads, Reachable, SLA 30 Min, Appt Funnel)
+   - Trainer Dashboard (V2/V3): วัดผลงานเทรนเนอร์ด้วย Performance Score (Show*90 + Train*30) และสถิติยอดขายรายวัน/รายเดือน
+
+6. ระบบความปลอดภัยและสิทธิ์การใช้งาน (Security & RBAC)
+   - Role-Based Access Control: ควบคุมการเข้าถึงเมนูและข้อมูลตามบทบาท (เช่น Superadmin, Manager, Trainer)
+   - Granular Permissions: กำหนดสิทธิ์รายบุคคลในการมองเห็นพนักงานในทีม (My Staff) หรือการเข้าถึงข้อมูลเฉพาะสาขาที่ได้รับอนุญาต
+   - Firestore Security Rules: ปกป้องข้อมูลในระดับฐานข้อมูล ป้องกันการเข้าถึงที่อยู่นอกเหนือสิทธิ์ที่ได้รับอย่างเข้มงวด
+
+ไฟล์นี้จัดทำขึ้นเพื่อเป็นมาตรฐานในการอ้างอิงลำดับขั้นตอนการทำงานของระบบ SpaceGym OS ทั้งหมด

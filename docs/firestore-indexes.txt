@@ -1,0 +1,33 @@
+Firestore Composite & Collection Group Indexes
+============================================
+
+กรุณาสร้าง Index ต่อไปนี้ใน Firebase Console เพื่อให้ระบบทำงานได้อย่างสมบูรณ์:
+
+1. Contact Branch All (Collection Group Index)
+---------------------------------------------
+- Collection ID: ghl_contacts
+- Fields to index:
+    - dateAdded: Descending
+- Query scope: **Collection Group** (สำคัญมาก: ต้องเลือกเป็น Collection Group)
+
+2. Lead Management Filtering (Collection Index)
+---------------------------------------------
+- Collection ID: meta_leads
+- Fields to index:
+    - branchId: Ascending
+    - createdAt: Descending
+- Query scope: Collection
+
+---
+
+วิธีสร้าง (Manual):
+1. ไปที่ Firebase Console (https://console.firebase.google.com/)
+2. เลือกโปรเจกต์ของคุณ
+3. ไปที่เมนู "Firestore Database" -> แถบ "Indexes"
+4. สำหรับข้อ 1 ให้เลือกแถบ "Single Field" แล้วกด "Add Exemption" 
+   หรือใช้ Link อัตโนมัติที่ปรากฏใน Browser Console ตอนเกิด Error จะง่ายที่สุดครับ
+5. สำหรับข้อ 2 ให้เลือกแถบ "Composite" แล้วกด "Create Index"
+
+หมายเหตุ:
+- การสร้าง Index อาจใช้เวลา 2-5 นาทีในการเริ่มทำงาน
+- หากมี Link ปรากฏใน Error Message ของ Browser แนะนำให้กดจาก Link นั้น ระบบจะกรอกค่าทั้งหมดให้โดยอัตโนมัติครับ

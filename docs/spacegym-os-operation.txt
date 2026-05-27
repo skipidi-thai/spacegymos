@@ -1,0 +1,38 @@
+คู่มือสรุปการทำงานของระบบ SpaceGym OS (Comprehensive System Operation)
+
+ระบบ SpaceGym OS เป็นแพลตฟอร์มบริหารจัดการยิมอัจฉริยะที่รวมการจัดการข้อมูลลูกค้า (CRM), การวิเคราะห์สุขภาพด้วย AI และระบบเอกสารอิเล็กทรอนิกส์เข้าด้วยกัน โดยมีรายละเอียดการทำงานดังนี้:
+
+1. แหล่งข้อมูลและการเชื่อมต่อ (Data Integration)
+   - เชื่อมต่อกับ GoHighLevel (GHL) API V2: ดึงข้อมูลอัตโนมัติทั้ง Contacts, Opportunities, Invoices และ Appointments
+   - ระบบ Sync ข้อมูล: รองรับทั้งการดึงข้อมูลใหม่ทั้งหมด (Full Sync), การอัปเดตเฉพาะส่วนที่ขาด (Update Missing) และการอัปเดตแบบ Real-time ผ่าน Webhook
+
+2. ระบบวิเคราะห์สุขภาพด้วย AI (AI Health Vision)
+   - ใช้ Google Gemini 2.5 Flash ผ่าน Genkit ในการประมวลผลสื่อจากโซเชียลมีเดีย
+   - AI Food Analysis: วิเคราะห์สารอาหาร แคลอรี่ และให้คะแนนสุขภาพจากรูปถ่ายอาหาร
+   - AI InBody Analysis: สกัดตัวเลขจากใบรายงานผลร่างกาย (Weight, SMM, PBF, BMI, BMR) เข้าสู่ฐานข้อมูล
+   - AI Smartwatch Analysis: อ่านค่าสุขภาพจากหน้าปัดนาฬิกา (Heart Rate, SpO2, Sleep, Steps, HRV)
+
+3. ระบบ Social Chatbot และ Inbox รวม
+   - รองรับ LINE และ Facebook Messenger: รับข้อความและรูปภาพพร้อมระบบตอบกลับอัตโนมัติด้วย AI
+   - Social Chat Linking: ระบบผูกบัญชีโซเชียลเข้ากับรหัสสมาชิกใน GHL เพื่อซิงค์ประวัติสุขภาพและรูปภาพเข้าสู่หน้า Member Profile โดยตรง
+   - Social Inbox: หน้าจอรวมแชทสำหรับเจ้าหน้าที่เพื่อมอนิเตอร์และตอบกลับลูกค้าด้วยตัวเอง (Manual Intervention)
+
+4. ระบบ SpaceGym Form (ใหม่)
+   - ระบบฟอร์มอิเล็กทรอนิกส์แบ่งเป็น 2 ส่วนหลัก:
+     * ใบสัญญาสมาชิก (Membership Agreement): กรอกข้อมูลส่วนตัว เลือกโปรแกรม และลงลายเซ็นดิจิทัล
+     * ใบข้อมูลลูกค้าและข้อตกลงสุขภาพ (Member Health Info): เก็บข้อมูลสุขภาพเบื้องต้นพร้อมระบบ Body Map (Interactive SVG) เพื่อเลือกจุดที่ต้องการโฟกัส
+   - Branch Locking Logic: ระบบจะล็อคสาขาอัตโนมัติหากเข้าใช้งานผ่านลิงก์ที่มีรหัสสาขา (branchId) เพื่อความถูกต้องของข้อมูล
+   - การบันทึกข้อมูล: ข้อมูลจะถูกบันทึกลงใน Firestore คอลเลกชัน membership_agreements และ member_health_info พร้อมรหัสสาขาและเวลาที่บันทึก
+   - ระบบแอดมิน: เจ้าหน้าที่สามารถตรวจสอบรายการและพิมพ์เอกสาร (Print to A4) ได้ทันทีผ่านหน้า Admin Dashboard
+
+5. แดชบอร์ดวัดผลประสิทธิภาพ (Performance Dashboards)
+   - Executive Dashboard: สรุป KPI ระดับองค์กร (Revenue, Leads, Appt, Training) เรียงตามอันดับสาขา
+   - Marketing Dashboard: วิเคราะห์ประสิทธิภาพแคมเปญโฆษณาตาม UTM Campaign และพฤติกรรมลูกค้า
+   - Telesales Dashboard: ติดตามการทำงานของทีมโทร (Managed Leads, SLA 30 Min, Appt Funnel)
+   - Trainer Dashboard (V2/V3): วัดผลงานเทรนเนอร์รายบุคคลด้วย Performance Score และยอดขาย (Won/Renew/Upsale)
+
+6. ระบบความปลอดภัยและสิทธิ์ใช้งาน (Security & RBAC)
+   - ควบคุมการเข้าถึงตามบทบาท (Role-Based Access Control): กำหนดสิทธิ์การมองเห็นเมนูและข้อมูลแยกตามสาขาที่ได้รับอนุญาต
+   - Admin Gate: ระบบป้องกันการเข้าถึงส่วนจัดการข้อมูลฟอร์มที่ต้องผ่านการตรวจสอบสิทธิ์ก่อนเสมอ
+
+ไฟล์นี้จัดทำขึ้นเพื่อเป็นมาตรฐานในการอ้างอิงลำดับขั้นตอนการทำงานของระบบ SpaceGym OS ทั้งหมด

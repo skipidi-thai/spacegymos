@@ -1,0 +1,37 @@
+สรุปภาพรวมการทำงานของระบบ SpaceGym OS (System Logic Overview)
+
+1. แหล่งข้อมูล (Data Integration):
+   - ระบบเชื่อมต่อโดยตรงกับ GoHighLevel (GHL) API V2 (Private Integration)
+   - ข้อมูลที่ดึงประกอบด้วย: รายชื่อลูกค้า (Contacts), โอกาสการขาย (Opportunities), นัดหมาย (Appointments), ใบแจ้งหนี้ (Invoices) และรายชื่อพนักงาน (Users)
+
+2. การจัดการข้อมูล (Data Storage & Sync):
+   - ใช้ Firebase Firestore เป็นฐานข้อมูลหลักสำหรับทำ Local Cache เพื่อความรวดเร็วในการโหลดข้อมูล
+   - ระบบ Sync มี 3 รูปแบบ: 
+     * Full Sync: ดึงข้อมูลทั้งหมดใหม่
+     * Update Missing: ตรวจสอบและดึงเฉพาะข้อมูลส่วนที่ขาดหาย
+     * Real-time Update: อัปเดตข้อมูลอัตโนมัติผ่านระบบหลังบ้าน
+
+3. พลังงานปัญญาประดิษฐ์ (AI Integration):
+   - ใช้ Genkit (Google Gemini 2.5 Flash) สำหรับวิเคราะห์รูปภาพและข้อความในโซเชียลมีเดีย
+   - AI Vision Support: 
+     * วิเคราะห์รูปภาพอาหารและแสดงสถิติโภชนาการ
+     * วิเคราะห์ใบรายงานองค์ประกอบร่างกาย (InBody Report)
+     * วิเคราะห์ภาพหน้าจอจาก Smartwatch เพื่ออ่านค่าสุขภาพทางการแพทย์ (Heart Rate, Sleep, SpO2, HRV)
+   - ใช้ OpenRouter (Llama 3/Gemini Pro) สำหรับ Internal Chatbot และการสรุปยอดขายอัตโนมัติจากบันทึกในใบแจ้งหนี้ (AI Sales Summary)
+
+4. ระบบสิทธิ์การใช้งาน (Security & RBAC):
+   - ควบคุมการเข้าถึงผ่านระบบ Role-Based Access Control (RBAC)
+   - สิทธิ์ระดับ Global: ควบคุมเมนูหลักและการจัดการระบบ (เช่น สิทธิ์ Superadmin)
+   - สิทธิ์ระดับ Branch: ควบคุมการมองเห็นข้อมูลแยกตามสาขาที่ได้รับอนุญาต
+   - สิทธิ์รายบุคคล (Granular Permissions): กำหนดรายชื่อพนักงาน Telesales และ Trainer ที่อนุญาตให้แสดงผลในเมนู "My Staff" ของแต่ละ Role
+
+5. โมดูลหลัก (Core Modules):
+   - Executive Dashboard: สรุป KPI สำคัญที่สุด (Revenue, Leads, Appt, Training) เรียงตามสาขา
+   - Marketing Dashboard: วิเคราะห์ประสิทธิภาพตาม UTM Campaign และพฤติกรรมลูกค้า (เพศ, อัตราส่วนปิดการขาย)
+   - Telesales Dashboard: ติดตามการทำงานของทีมโทร (Managed Leads, SLA 30 Min, Appt Funnel)
+   - Trainer Dashboard: วัดผลงานเทรนเนอร์ด้วย Performance Score (Show * 90 + Train * 30) และยอดขาย (Won/Renew/Upsale)
+   - Member Progress: ติดตามสถานะสมาชิก การเข้าใช้งาน และอายุสมาชิกที่ Sync มาจาก GHL Custom Fields
+
+6. การเชื่อมต่อโซเชียล (Social Connectivity):
+   - LINE & Facebook Webhook: รับข้อมูลสดจากลูกค้าผ่าน API Route เฉพาะรายบุคคล
+   - Media Support: AI Vision สามารถวิเคราะห์รูปภาพอาหาร, ใบรายงานสุขภาพ (InBody), และข้อมูลจาก Smartwatch ที่ลูกค้าส่งมา และตอบกลับสรุปผลในรูปแบบที่กำหนดทันที

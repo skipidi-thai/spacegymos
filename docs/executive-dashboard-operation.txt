@@ -1,0 +1,32 @@
+คำอธิบายการทำงานของ Executive Dashboard (Executive Dashboard Logic)
+
+หน้าจอนี้ถูกออกแบบมาเพื่อสรุปภาพรวมประสิทธิภาพของทั้งองค์กร โดยแบ่งออกเป็น 4 ส่วนหลัก:
+
+1. ส่วนสรุป KPI หลัก (Top KPI Cards):
+   - ยอดรายได้รวม (Total Revenue): คำนวณจาก Invoices ที่สถานะเป็น 'Paid' หรือ 'Partially Paid' ในช่วงวันที่เลือก
+   - ยอด Leads รวม (Total Leads): จำนวน Contacts ใหม่ที่เพิ่มเข้ามาในระบบ
+   - จำนวนนัดหมาย (Total Appt): นัดหมายทั้งหมดในปฏิทินที่ชื่อ "T-T"
+   - จำนวน Training รวม (Total Training): จำนวนนัดหมายที่ Confirmed ในปฏิทิน "Regular Training"
+
+2. ส่วนงานการตลาด (Marketing Section):
+   - แสดงตาราง Ranking ของแต่ละสาขา เรียงตามจำนวน Leads
+   - คำนวณอัตราส่วน % Appt/Lead และ % Won/Lead เพื่อดูประสิทธิภาพการเปลี่ยนลีดเป็นนัดหมายและยอดขาย
+
+3. ส่วนงานขายทางโทรศัพท์ (Telesales Section):
+   - วิเคราะห์ Funnel การทำงานของทีม Telesales:
+     * Leads Intake (Managed): ลีดที่มีการสร้าง Opportunity แล้ว
+     * Reachable / Not Reachable: คัดกรองตามสถานะ Stage ของ Opportunity (เช่น Stage ที่มีคำว่า 'no pickup' จะถือว่าติดต่อไม่ได้)
+     * SLA 30 Min: ตรวจสอบว่า Opportunity ถูกสร้างภายใน 30 นาทีหลังจากที่ Contact เข้าระบบหรือไม่
+     * Appointments Funnel: สรุปสถานะนัดหมาย (Confirmed, No Show, Cancelled) ของปฏิทิน "T-T"
+
+4. ส่วนงานเทรนเนอร์ (Trainer Section):
+   - สรุปผลงานรายบุคคลและรายสาขาของเทรนเนอร์
+   - Renew/Upsale: ดึงข้อมูลจากคอลเลกชัน customer_progress ตรวจสอบฟิลด์ 'wonBy2Date' เพื่อดูการซื้อซ้ำ
+   - Performance Score: สูตรคำนวณ (Show * 90) + (Train * 30) เพื่อวัดระดับผลงาน (Target อยู่ที่ 15,000 คะแนน)
+
+5. ตารางเปรียบเทียบ (Ranking & Summary Table):
+   - สามารถสลับมุมมองระหว่าง "รายสาขา" (Branch Summary) และ "ภาพรวมทั้งบริษัท" (All)
+   - แสดงอัตราส่วน Conversion ต่างๆ เช่น % Won/Show เพื่อดูประสิทธิภาพการปิดการขายเมื่อลูกค้ามาถึงหน้าสาขา
+
+6. การเชื่อมโยงข้อมูล (Interactivity):
+   - ทุกตัวเลข KPI สามารถคลิกเพื่อดูรายชื่อลูกค้า และดู Note/Task ล่าสุดที่พนักงานบันทึกไว้ใน GHL ได้ทันที

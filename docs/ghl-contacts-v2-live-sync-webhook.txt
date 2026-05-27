@@ -1,0 +1,50 @@
+================================================================================
+คู่มืออธิบายการทำงาน: Live Sync Webhook (GHL Contact Viewer v.2)
+================================================================================
+
+1. ภาพรวมของระบบ (Overview)
+ระบบ "Live Sync Webhook" ในโมดูล GHL Contact Viewer v.2 ของ SpaceGym OS ถูกออกแบบมาเพื่อแก้ปัญหาความล่าช้าของข้อมูล (Data Latency) และลดภาระการเรียกใช้งาน API (API Rate Limit) โดยเปลี่ยนจากการที่ระบบต้องคอยวิ่งไปดึงข้อมูล (Polling/Fetch) มาเป็นการรอรับข้อมูลที่ GoHighLevel (GHL) ส่งมาให้โดยอัตโนมัติแบบเรียลไทม์ (Real-time Push) ทันทีที่มีการสร้างหรือแก้ไขข้อมูล Contact
+
+2. องค์ประกอบหลัก (Core Components)
+2.1 Webhook Endpoint (API Route): 
+    ที่อยู่สำหรับรับข้อมูลคือ `POST /api/ghl/contacts-v2-webhook/[branchId]`
+2.2 Database (Firestore): 
+    - อัปเดตข้อมูลลูกค้าหลักที่: `branches/[branchId]/ghl_contacts_v2/[contactId]`
+    - เก็บประวัติการทำงาน (Logs) ที่: `experiments/ghl_webhooks/branches/[branchId]/v2_contact_sync_logs`
+2.3 Security Toggle: 
+    สวิตช์เปิด-ปิดการรับข้อมูล (`ghlContactsV2WebhookConnected`) ที่สามารถควบคุมได้จากหน้า Dashboard
+
+3. ขั้นตอนการตั้งค่าและการทำงาน (Operation Workflow)
+
+ขั้นตอนที่ 1: การตั้งค่าฝั่ง SpaceGym OS (แดชบอร์ด GHL Contact Viewer v.2)
+1. ผู้ใช้ (Admin) เข้ามาที่หน้า GHL Contact Viewer v.2 และเลือกสาขา (Branch)
+2. เปิดหน้าต่างตั้งค่า (Settings) จะพบส่วน "Live Sync Webhook"
+3. กดปุ่ม "Connect" เพื่อเปลี่ยนสถานะ `ghlContactsV2WebhookConnected` ใน Firestore เป็น `true` (หากไม่เปิด ระบบจะปฏิเสธข้อมูลที่ส่งมาทั้งหมดเพื่อความปลอดภัย)
+4. คัดลอก "Endpoint URL" ที่ระบบสร้างให้โดยอัตโนมัติ ซึ่งจะมี Branch ID แนบไปด้วย เช่น `https://[DOMAIN]/api/ghl/contacts-v2-webhook/branch_123`
+
+ขั้นตอนที่ 2: การตั้งค่าฝั่ง GoHighLevel (GHL Workflows)
+1. ผู้ใช้เข้าไปที่เมนู Automation -> Workflows ในระบบ GHL
+2. สร้าง Workflow ใหม่ โดยกำหนด Trigger เช่น "Contact Created" หรือ "Contact Changed"
+3. เพิ่ม Action ชนิด "Webhook"
+4. เลือก Method เป็น "POST" และวาง Endpoint URL ที่คัดลอกมา
+5. (ทางเลือก) สามารถกำหนด Header Authorization หากมีการตั้งค่า Secret Key ไว้เพื่อความปลอดภัยขั้นสูงสุด
+
+ขั้นตอนที่ 3: กระบวนการรับและประมวลผลข้อมูล (Backend Processing)
+เมื่อเกิดเหตุการณ์ใน GHL ระบบ GHL จะยิง JSON Payload มาที่ Endpoint URL กระบวนการหลังบ้านจะทำงานดังนี้:
+1. รับ Request ตรวจสอบว่ามี `branchId` ส่งมาหรือไม่ หากไม่มีจะตอบกลับ Error 400
+2. ตรวจสอบสถานะความปลอดภัย: 
+   - ดึงข้อมูลสาขาจาก Firestore ตรวจสอบตัวแปร `ghlContactsV2WebhookConnected` ว่าเป็น `true` หรือไม่ (ถ้าเป็น `false` จะตอบกลับ 403 Forbidden)
+   - ตรวจสอบ `authorization` header เทียบกับ `ghlWebhookSecret` (ถ้ามีการตั้งค่าไว้)
+3. สกัดข้อมูล Contact: เนื่องจาก Payload จาก GHL สามารถมาได้หลายรูปแบบ ระบบจะพยายามค้นหา Object ของข้อมูล Contact จาก `payload`, `payload.contact`, หรือ `payload.data.contact`
+4. ระบุ Contact ID: ดึงรหัสลูกค้าจากฟิลด์ `id`, `contact_id`, หรือ `payload.contact_id`
+5. เตรียมข้อมูลอัปเดต: แนบ Metadata เพิ่มเติมเข้าไปในข้อมูลที่รับมา ได้แก่:
+   - `lastWebhookSyncAt`: วันที่และเวลาปัจจุบัน (ISO String) เพื่อบอกว่าข้อมูลนี้ถูกอัปเดตล่าสุดเมื่อใด
+   - `_syncSource`: ใส่ค่า 'ghl_workflow_webhook' เพื่อให้ทราบแหล่งที่มาของการอัปเดต
+6. อัปเดตฐานข้อมูลหลัก (Upsert): นำข้อมูลไปบันทึกลง Firestore ด้วยคำสั่ง `set(..., { merge: true })` ซึ่งหมายความว่าข้อมูลฟิลด์ใหม่จะถูกนำไปทับฟิลด์เก่า แต่ฟิลด์ใดที่ไม่มีส่งมาในรอบนี้จะไม่ถูกลบหายไป
+7. บันทึกประวัติการทำงาน (Logging): ระบบจะสร้างเอกสารลงใน Collection ของ Logs เพื่อให้สามารถตรวจสอบย้อนหลังในหน้า UI ได้ว่ามีข้อมูลใดเข้ามาบ้าง พร้อมระบุสถานะ 'success' และ Timestamp
+
+4. ประโยชน์และข้อดีของการใช้ Live Sync Webhook
+- ข้อมูลเรียลไทม์ (Real-time Accuracy): ฐานข้อมูลของ SpaceGym จะตรงกับ GHL เสมอภายในไม่กี่วินาที ไม่ต้องรอผู้ใช้กดปุ่มอัปเดต
+- ประหยัดทรัพยากร (Resource Optimization): ลดการยิง API แบบพร่ำเพรื่อเพื่อเช็คว่ามีข้อมูลใหม่หรือไม่ (Polling) ช่วยลดความเสี่ยงในการติด API Rate Limit ของ GHL
+- ทนทานต่อความล้มเหลว (Resilience): ด้วยรูปแบบการเขียนทับเฉพาะข้อมูลที่มี (Merge: true) ทำให้โครงสร้างข้อมูลไม่เสียหายแม้ GHL จะส่งข้อมูลมาเพียงแค่บางฟิลด์
+- ตรวจสอบได้ (Auditable): มีระบบ Logging แบบแยกย่อย ทำให้ทราบว่ามีการซิงค์ข้อมูลกี่ครั้ง ข้อมูลหน้าตาเป็นอย่างไร ง่ายต่อการ Debug
